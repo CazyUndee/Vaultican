@@ -19,7 +19,7 @@ export default function VerifyOTPPage() {
   const searchParams = useSearchParams()
   const { verifyOTP } = useAuth()
 
-  const otpId = searchParams.get("id") || ""
+  const otpId = searchParams?.get("id") || ""
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()

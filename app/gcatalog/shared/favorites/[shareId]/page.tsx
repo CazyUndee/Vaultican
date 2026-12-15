@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, use } from "react"
 import Navbar from "@/components/navbar"
 import Footer from "@/components/footer"
 import Link from "next/link"
@@ -8,7 +8,8 @@ import Image from "next/image"
 import { useRouter } from "next/navigation"
 import { gamesData, playableGamesData } from "@/data/games"
 
-export default function SharedFavoritesPage({ params }: { params: { shareId: string } }) {
+export default function SharedFavoritesPage({ params }: { params: Promise<{ shareId: string }> }) {
+  const { shareId } = use(params)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState("")
   const [shareData, setShareData] = useState<any>(null)
@@ -24,16 +25,16 @@ export default function SharedFavoritesPage({ params }: { params: { shareId: str
         const sharesJson = localStorage.getItem("shares") || "{}"
         const shares = JSON.parse(sharesJson)
 
-        if (!shares[params.shareId]) {
+        if (!shares[shareId]) {
           setError("This shared list doesn't exist or has expired.")
           setIsLoading(false)
           return
         }
 
-        setShareData(shares[params.shareId])
+        setShareData(shares[shareId])
 
         // Get favorite games
-        const favorites = shares[params.shareId].favorites || []
+        const favorites = shares[shareId].favorites || []
         const games = favorites
           .map((id: string) => {
             // Check if it's a regular game
@@ -58,7 +59,7 @@ export default function SharedFavoritesPage({ params }: { params: { shareId: str
     }
 
     loadShareData()
-  }, [params.shareId])
+  }, [shareId])
 
   return (
     <div className="min-h-screen flex flex-col">

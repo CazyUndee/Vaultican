@@ -4,8 +4,9 @@ import Link from "next/link"
 import Image from "next/image"
 import { gamesData } from "@/data/games"
 
-export default function CategoryPage({ params }: { params: { category: string } }) {
-  const categoryName = decodeURIComponent(params.category).toLowerCase()
+export default async function CategoryPage({ params }: { params: Promise<{ category: string }> }) {
+  const { category } = await params
+  const categoryName = decodeURIComponent(category).toLowerCase()
 
   // Find all games in this category
   const categoryGames = gamesData.filter((game) => game.genres.some((genre) => genre.toLowerCase() === categoryName))

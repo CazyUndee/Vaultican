@@ -31,8 +31,8 @@ export default function AuthPage() {
 
   // Check for OAuth callback
   useEffect(() => {
-    const provider = searchParams.get("provider")
-    const code = searchParams.get("code")
+    const provider = searchParams?.get("provider")
+    const code = searchParams?.get("code")
 
     if (provider && code) {
       // Handle OAuth callback

@@ -264,7 +264,7 @@ export default function GCatalogHome() {
                         <div key={gameId} className="flex justify-between items-center">
                           <span>{game.title}</span>
                           <Link
-                            href={game.category ? `/gcatalog/play/${game.id}` : `/gcatalog/games/${game.id}`}
+                            href={"category" in game ? `/gcatalog/play/${game.id}` : `/gcatalog/games/${game.id}`}
                             className="text-xs font-medium"
                           >
                             View →

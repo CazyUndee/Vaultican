@@ -19,7 +19,7 @@ export default function VerifyEmailPage() {
   useEffect(() => {
     const verifyToken = async () => {
       try {
-        const token = searchParams.get("token")
+        const token = searchParams?.get("token")
         if (!token) {
           setIsSuccess(false)
           setMessage("Invalid verification link. Please try again.")

@@ -37,9 +37,9 @@ class Logger {
     if (!(level === "debug" && this.isProduction)) {
       const consoleMethod = level === "debug" ? "log" : level
       if (data) {
-        console[consoleMethod as keyof Console](`[${level.toUpperCase()}] ${message}`, data)
+        console[consoleMethod](`[${level.toUpperCase()}] ${message}`, data)
       } else {
-        console[consoleMethod as keyof Console](`[${level.toUpperCase()}] ${message}`)
+        console[consoleMethod](`[${level.toUpperCase()}] ${message}`)
       }
     }
 

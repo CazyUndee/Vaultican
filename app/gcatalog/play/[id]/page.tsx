@@ -2,7 +2,7 @@
 
 import type React from "react"
 
-import { useState, useMemo, useEffect, useRef } from "react"
+import { useState, useMemo, useEffect, useRef, use } from "react"
 import Navbar from "@/components/navbar"
 import Footer from "@/components/footer"
 import Link from "next/link"
@@ -25,7 +25,8 @@ const getSimilarGameLink = (game: { id: string; title: string; type: string }) =
   }
 }
 
-export default function PlayGame({ params }: { params: { id: string } }) {
+export default function PlayGame({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = use(params)
   const [isFullscreen, setIsFullscreen] = useState(false)
   // Replace the state hooks for likes and dislikes to include data loading
   const [likes, setLikes] = useState(0)
@@ -43,17 +44,18 @@ export default function PlayGame({ params }: { params: { id: string } }) {
   const router = useRouter()
   const { user, addPoints, addFavorite, removeFavorite } = useAuth()
 
-  const game = playableGamesData.find((game) => game.id === params.id)
+  const game = playableGamesData.find((game) => game.id === id)
 
   // Scroll to top on page load
   useEffect(() => {
     window.scrollTo(0, 0)
-  }, [params.id])
+  }, [id])
 
   // Update useEffect to load data from the server
   useEffect(() => {
     if (!game) return
 
+    const gameId = game.id
     const userId = getUserId()
 
     async function loadRatings() {
@@ -61,9 +63,9 @@ export default function PlayGame({ params }: { params: { id: string } }) {
         setIsLoading(true)
 
         // Get likes and dislikes
-        const likesCount = await getLikes(game.id)
-        const dislikesCount = await getDislikes(game.id)
-        const userRating = await getUserRating(userId, game.id)
+        const likesCount = await getLikes(gameId)
+        const dislikesCount = await getDislikes(gameId)
+        const userRating = await getUserRating(userId, gameId)
 
         setLikes(likesCount)
         setDislikes(dislikesCount)
@@ -80,7 +82,7 @@ export default function PlayGame({ params }: { params: { id: string } }) {
       try {
         setCommentsLoading(true)
 
-        const response = await fetch(`/api/comments?contentId=${game.id}`)
+        const response = await fetch(`/api/comments?contentId=${gameId}`)
         if (response.ok) {
           const data = await response.json()
           setComments(data.comments || [])

@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect, useRef } from "react"
+import { useState, useEffect, useRef, use, type FormEvent } from "react"
 import Navbar from "@/components/navbar"
 import Footer from "@/components/footer"
 import Link from "next/link"
@@ -14,8 +14,21 @@ import { getUserId } from "@/lib/user-id"
 import { getLikes, getDislikes, getUserRating } from "@/lib/kv"
 import { Input } from "@/components/ui/input"
 
+type GameComment = {
+  id: string
+  user: string
+  text: string
+  date: string
+  likes: number
+  dislikes: number
+  userRating?: string | null
+  mentions?: string[]
+  replies?: GameComment[]
+  parentId?: string
+}
+
 // Function to get the correct link for a similar game
-const getSimilarGameLink = (game) => {
+const getSimilarGameLink = (game: { id: string; type?: string }) => {
   if (game.type === "playable") {
     return `/gcatalog/play/${game.id}`
   } else {
@@ -24,7 +37,7 @@ const getSimilarGameLink = (game) => {
 }
 
 // Function to generate a shop URL based on the game title and platforms
-const getShopUrl = (game) => {
+const getShopUrl = (game: { title: string; platforms: string[] }) => {
   const encodedTitle = encodeURIComponent(game.title)
 
   // Check if the game is available on PC (Steam)
@@ -51,31 +64,33 @@ const getShopUrl = (game) => {
   return `https://store.steampowered.com/search/?term=${encodedTitle}`
 }
 
-export default function GameDetails({ params }) {
-  const game = gamesData.find((game) => game.id === params.id)
+export default function GameDetails({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = use(params)
+  const game = gamesData.find((game) => game.id === id)
   const { user, addFavorite, removeFavorite, addToWishlist, removeFromWishlist } = useAuth()
   const [showLoginPrompt, setShowLoginPrompt] = useState(false)
   const [likes, setLikes] = useState(0)
   const [dislikes, setDislikes] = useState(0)
-  const [userRating, setUserRating] = useState(null)
-  const [comments, setComments] = useState([])
+  const [userRating, setUserRating] = useState<string | null>(null)
+  const [comments, setComments] = useState<GameComment[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [commentsLoading, setCommentsLoading] = useState(true)
   const [newComment, setNewComment] = useState("")
-  const [replyTo, setReplyTo] = useState(null)
+  const [replyTo, setReplyTo] = useState<{ id: string; user: string } | null>(null)
   const [showComments, setShowComments] = useState(false)
-  const commentInputRef = useRef(null)
+  const commentInputRef = useRef<HTMLInputElement>(null)
   const router = useRouter()
 
   // Scroll to top on page load
   useEffect(() => {
     window.scrollTo(0, 0)
-  }, [params.id])
+  }, [id])
 
   // Update useEffect to load data from the server
   useEffect(() => {
     if (!game) return
 
+    const gameId = game.id
     const userId = getUserId()
 
     async function loadRatings() {
@@ -83,9 +98,9 @@ export default function GameDetails({ params }) {
         setIsLoading(true)
 
         // Get likes and dislikes
-        const likesCount = await getLikes(game.id)
-        const dislikesCount = await getDislikes(game.id)
-        const currentUserRating = await getUserRating(userId, game.id)
+        const likesCount = await getLikes(gameId)
+        const dislikesCount = await getDislikes(gameId)
+        const currentUserRating = await getUserRating(userId, gameId)
 
         setLikes(likesCount)
         setDislikes(dislikesCount)
@@ -102,7 +117,7 @@ export default function GameDetails({ params }) {
       try {
         setCommentsLoading(true)
 
-        const response = await fetch(`/gcatalog/api/comments?contentId=${game.id}`)
+        const response = await fetch(`/gcatalog/api/comments?contentId=${gameId}`)
         if (response.ok) {
           const data = await response.json()
           setComments(data.comments || [])
@@ -258,7 +273,7 @@ export default function GameDetails({ params }) {
   }
 
   // Handle submit comment
-  const handleSubmitComment = async (e) => {
+  const handleSubmitComment = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
 
     if (!user) {
@@ -292,7 +307,7 @@ export default function GameDetails({ params }) {
   }
 
   // Handle comment rating
-  const handleCommentRating = async (commentId, action) => {
+  const handleCommentRating = async (commentId: string, action: string) => {
     if (!user) {
       setShowLoginPrompt(true)
       return
@@ -324,7 +339,7 @@ export default function GameDetails({ params }) {
   }
 
   // Handle reply to comment
-  const handleReplyToComment = (commentId, username) => {
+  const handleReplyToComment = (commentId: string, username: string) => {
     setReplyTo({ id: commentId, user: username })
     setShowComments(true)
 
@@ -340,7 +355,7 @@ export default function GameDetails({ params }) {
   }
 
   // Render comments recursively
-  const renderComments = (comments, level = 0) => {
+  const renderComments = (comments: GameComment[], level = 0) => {
     return comments.map((comment) => (
       <div key={comment.id} className={`comment ${level > 0 ? "ml-6 mt-3" : "mt-4"}`}>
         <div className="flex justify-between items-start mb-2">

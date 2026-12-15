@@ -264,7 +264,7 @@ export default function GCatalogPage() {
                         <div key={gameId} className="flex justify-between items-center">
                           <span>{game.title}</span>
                           <Link
-                            href={game.category ? `/play/${game.id}` : `/games/${game.id}`}
+                            href={"category" in game ? `/play/${game.id}` : `/games/${game.id}`}
                             className="text-xs font-medium"
                           >
                             View →
